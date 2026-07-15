@@ -27,3 +27,4 @@ let dog = new Animal("Dog", "Woof");
    console.log(dog.hasOwnProperty("makeSound"));   // false
    console.log(cat.legs); //4
    console.log(dog.legs); //3
+   console.log(dog.makeSound === cat.makeSound); // you predicted and confirmed this
