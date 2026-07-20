@@ -1,68 +1,82 @@
-// studentPerformanceAnalyzer.js
+// employeePerformanceAnalyzer.js
 
-let students = [
-  { name: "Aman", marks: 45, subject: "Maths" },
-  { name: "Priya", marks: 88, subject: "Science" },
-  { name: "Rahul", marks: 32, subject: "Maths" },
-  { name: "Sneha", marks: 76, subject: "English" },
-  { name: "Kabir", marks: 91, subject: "Science" },
-  { name: "Meera", marks: 58, subject: "English" },
-  { name: "Rohan", marks: 39, subject: "Maths" }
+let employees = [
+  { name: "Aman", salesTarget: 100, salesDone: 45, dept: "Sales" },
+  { name: "Priya", salesTarget: 100, salesDone: 88, dept: "Marketing" },
+  { name: "Rahul", salesTarget: 100, salesDone: 32, dept: "Sales" },
+  { name: "Sneha", salesTarget: 100, salesDone: 76, dept: "Support" },
+  { name: "Kabir", salesTarget: 100, salesDone: 91, dept: "Marketing" },
+  { name: "Meera", salesTarget: 100, salesDone: 58, dept: "Support" },
+  { name: "Rohan", salesTarget: 100, salesDone: 39, dept: "Sales" }
 ];
 
-// 1. PASS/FAIL split using filter
-let passed = students.filter(s => s.marks >= 40);
-let failed = students.filter(s => s.marks < 40);
+// 1. Achieved target vs missed target — filter
+let achieved = employees.filter(e => e.salesDone >= e.salesTarget * 0.6);
+let missed = employees.filter(e => e.salesDone < e.salesTarget * 0.6);
 
-console.log("--- Passed Students ---");
-console.log(passed.map(s => s.name)); // just names, using map
+console.log("--- Achieved Target (60%+) ---");
+console.log(achieved.map(e => e.name));
 
-console.log("--- Failed Students ---");
-console.log(failed.map(s => s.name));
+console.log("--- Missed Target ---");
+console.log(missed.map(e => e.name));
 
-// 2. Add a "grade" to each student using map (transform, doesn't mutate original)
-let graded = students.map(s => {
-  let grade;
-  if (s.marks >= 90) grade = "A+";
-  else if (s.marks >= 75) grade = "A";
-  else if (s.marks >= 60) grade = "B";
-  else if (s.marks >= 40) grade = "C";
-  else grade = "Fail";
-  return { ...s, grade }; // spread copies existing fields, adds grade
+// 2. Add "performanceRating" using map
+let rated = employees.map(e => {
+  let pct = (e.salesDone / e.salesTarget) * 100;
+  let rating;
+  if (pct >= 90) rating = "Outstanding";
+  else if (pct >= 75) rating = "Exceeds Expectations";
+  else if (pct >= 60) rating = "Meets Expectations";
+  else if (pct >= 40) rating = "Needs Improvement";
+  else rating = "Underperforming";
+  return { ...e, pct, rating };
 });
 
-console.log("--- Graded List ---");
-console.log(graded);
+console.log("--- Rated List ---");
+console.log(rated);
 
-// 3. Class average using reduce
-let totalMarks = students.reduce((acc, s) => acc + s.marks, 0);
-let average = totalMarks / students.length;
-console.log("--- Class Average ---");
-console.log(average.toFixed(2));
+// 3. Company-wide average performance — reduce
+let totalPct = rated.reduce((acc, e) => acc + e.pct, 0);
+let avgPct = totalPct / rated.length;
+console.log("--- Average Performance % ---");
+console.log(avgPct.toFixed(2));
 
-// 4. Topper using find (after sorting descending)
-let sortedByMarks = [...students].sort((a, b) => b.marks - a.marks); // copy, doesn't mutate original
-let topper = sortedByMarks[0];
-console.log("--- Topper ---");
-console.log(topper.name, topper.marks);
+// 4. Top performer — sort + index
+let sortedByPct = [...rated].sort((a, b) => b.pct - a.pct);
+let topPerformer = sortedByPct[0];
+console.log("--- Top Performer ---");
+console.log(topPerformer.name, topPerformer.pct.toFixed(2) + "%");
 
-// 5. Check conditions using some / every
-let anyoneFailed = students.some(s => s.marks < 40);
-let everyonePassed = students.every(s => s.marks >= 40);
-console.log("--- Class Status Checks ---");
-console.log("Did anyone fail?", anyoneFailed);
-console.log("Did everyone pass?", everyonePassed);
+// 5. Bottom performer — same sorted array, last index (new addition)
+let bottomPerformer = sortedByPct[sortedByPct.length - 1];
+console.log("--- Needs Most Support ---");
+console.log(bottomPerformer.name, bottomPerformer.pct.toFixed(2) + "%");
 
-// 6. Subject-wise count using reduce (building an object, like Q10)
-let subjectCounts = students.reduce((acc, s) => {
-  acc[s.subject] = (acc[s.subject] || 0) + 1;
+// 6. Status checks — some / every
+let anyoneUnderperforming = employees.some(e => e.salesDone < e.salesTarget * 0.4);
+let everyoneAchievedMinimum = employees.every(e => e.salesDone >= e.salesTarget * 0.3);
+console.log("--- Company Status Checks ---");
+console.log("Anyone underperforming badly?", anyoneUnderperforming);
+console.log("Did everyone clear the bare minimum?", everyoneAchievedMinimum);
+
+// 7. Department headcount — reduce building an object
+let deptCounts = employees.reduce((acc, e) => {
+  acc[e.dept] = (acc[e.dept] || 0) + 1;
   return acc;
 }, {});
-console.log("--- Students per Subject ---");
-console.log(subjectCounts);
+console.log("--- Employees per Department ---");
+console.log(deptCounts);
 
-// 7. Print a formatted report using forEach (side effects, no return needed)
-console.log("--- Final Report ---");
-graded.forEach(s => {
-  console.log(`${s.name} | ${s.subject} | ${s.marks} marks | Grade: ${s.grade}`);
+// 8. Department-wise total sales — reduce building an object (new addition)
+let deptSalesTotals = employees.reduce((acc, e) => {
+  acc[e.dept] = (acc[e.dept] || 0) + e.salesDone;
+  return acc;
+}, {});
+console.log("--- Total Sales per Department ---");
+console.log(deptSalesTotals);
+
+// 9. Final report — forEach
+console.log("--- Final Performance Report ---");
+rated.forEach(e => {
+  console.log(`${e.name} | ${e.dept} | ${e.pct.toFixed(1)}% | ${e.rating}`);
 });
